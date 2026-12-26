@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>{const r=document.documentElement,d=r.dataset;let t='';try{t=localStorage.getItem('ink-theme')||''}catch{}d.host=d.theme||'';d.theme=d.first=t||d.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+addEventListener('error',e=>{if(!/SyntaxError/.test(e.message||''))return;const say=()=>{const w=document.getElementById('wait');if(w)w.textContent='This browser is too old for the map. It needs Safari 16.4, Chrome 104 or Firefox 113, or anything newer.'};say();addEventListener('DOMContentLoaded',say)})}</script>
+<title>Montserrat, needle by needle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A 3D map of Montserrat with every needle, every path, and which side of the rock the path takes.">
+<link rel="canonical" href="https://natansisoev.github.io/montserrat/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://natansisoev.github.io/montserrat/">
+<meta property="og:title" content="Montserrat, needle by needle">
+<meta property="og:description" content="A 3D map of Montserrat with every needle, every path, and which side of the rock the path takes.">
+<meta property="og:image" content="https://natansisoev.github.io/montserrat/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F6ECE7">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="map hold" id="map">
+  <canvas id="ground" tabindex="0" role="application" aria-label="3D map. Arrow keys move, plus and minus zoom, shift with arrows turns and tilts, N faces north."></canvas>
+  <canvas id="names" aria-hidden="true"></canvas>
+  <p class="holding" id="holding" role="status">Loading the rock</p>
+  <div class="tools" id="tools"></div>
+  <div class="legend" id="legend"></div>
+  <canvas class="ahead" id="ahead" hidden aria-label="Small map of the next metres, ahead is up"></canvas>
+  <p class="lost" id="lost" role="status" hidden></p>
+  <div class="hud" id="hud" hidden></div>
+  <p class="credit" id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ICGC, Parc Natural de Montserrat. <button type="button" id="sources">All sources</button></p>
+</main>
+<aside class="panel" id="panel" aria-label="Search and details" data-sheet="half">
+  <button type="button" class="grip" id="grip" aria-label="Make this panel larger or smaller"><span></span></button>
+  <header class="head"><h1>Montserrat</h1><div class="theme inline"></div></header>
+  <nav class="menu" id="menu" aria-label="Sections"></nav>
+  <div class="body" id="body">
+    <p class="lede">Every needle, every path, and which side of the rock the path takes.</p>
+    <p class="wait" id="wait" role="status">Loading names and paths.</p>
+    <div class="bar"><i id="bar"></i></div>
+    <noscript><p>This map needs JavaScript.</p></noscript>
+  </div>
+</aside>
+<script type="module" src="js/main.js"></script>
+<script>
+{const box=document.querySelector('.theme'),root=document.documentElement,dark=matchMedia('(prefers-color-scheme: dark)');
+let host=root.dataset.theme===root.dataset.first?root.dataset.host:root.dataset.theme||'',mine='';try{mine=localStorage.getItem('ink-theme')||''}catch{}
+const base=()=>host||(dark.matches?'dark':'light');
+const watch=new MutationObserver(()=>{host=root.dataset.theme||'';show()});
+const show=()=>{const now=mine||base();root.dataset.theme=now;watch.takeRecords();[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',(i?'dark':'light')===now));document.dispatchEvent(new CustomEvent('themechange',{detail:now}))};
+box.setAttribute('role','group');box.setAttribute('aria-label','Theme');box.innerHTML=['Light','Dark'].map(w=>`<button type="button"><span class="mark">${w}</span></button>`).join('');
+[...box.children].forEach((b,i)=>b.onclick=()=>{const t=i?'dark':'light';mine=t===base()?'':t;try{mine?localStorage.setItem('ink-theme',mine):localStorage.removeItem('ink-theme')}catch{}show()});
+watch.observe(root,{attributes:true,attributeFilter:['data-theme']});dark.addEventListener('change',show);show()}
+</script>
+</body>
+</html>
