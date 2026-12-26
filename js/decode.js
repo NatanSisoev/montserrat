@@ -1,10 +1,17 @@
 // Reads the terrain files written by pipeline/tiles.py. Runs in a worker, or on the page if workers are blocked.
 import { bytes, useMap } from './files.js';
 const T = 256, B = 2, M = T + 1 + 2 * B, N1 = (M + 1) >> 1, N0 = M >> 1;      // M points a side; N1 even and N0 odd ones
-const files = new Map(), ints = new Map();
+const files = new Map(), ints = new Map(); let first = new Map(), start = null;
+
+/**
+ * Take the files of this map (files.js). `first` is {name, size, list}: one small file with copies of the squares of the opening view, so that the first picture
+ * needs one request and not twenty. Written by tools/stamp.mjs. Without it, or if it does not come, the squares are read from their own files.
+ */
+export function setMap(I) { useMap(I); start = I.first || null; first = new Map((start ? start.list : []).map((q, k) => [q.join('/'), k])); }
+let tell = null; export const onpart = (f) => { tell = f; };
 
 async function unzip(root, name) {
-  const b = new Uint8Array(await bytes(root, 'tiles/' + name));
+  const b = new Uint8Array(await bytes(root, 'tiles/' + name, start && name === start.name ? (n) => tell?.(Math.min(1, n / start.size)) : null));
   if (b[0] !== 0x1f || b[1] !== 0x8b) return b;                                 // the server already unpacked it
   return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
@@ -20,16 +27,21 @@ export function placeOf(l, i, j) {
 function file(base, name) {
   if (!files.has(name)) files.set(name, unzip(base, name).then((b) => {
     const V = new DataView(b.buffer, b.byteOffset), out = []; let p = 0;
-    while (p < b.length) { const n = name === 'top.bin' && out.length < 4 ? M * M : M * M - N1 * N1, c = V.getUint32(p + n, true); out.push({ codes: b.subarray(p, p + n), list: p + n + 4, V }); p += n + 4 + 2 * c; }
+    while (p < b.length) { const n = (name === 'top.bin' || name === start?.name) && out.length < 4 ? M * M : M * M - N1 * N1, c = V.getUint32(p + n, true); out.push({ codes: b.subarray(p, p + n), list: p + n + 4, V }); p += n + 4 + 2 * c; }
     return out;
   }).catch((e) => { files.delete(name); throw e; }));
   return files.get(name);
 }
 
+/** The stored part of a square, from the file of the opening view if it is there. */
+async function part(base, l, i, j) {
+  const k = first.get(`${l}/${i}/${j}`); if (k !== undefined) try { return (await file(base, start.name))[k]; } catch { first.clear(); }
+  const [name, at] = placeOf(l, i, j); return (await file(base, name))[at];
+}
 /** Heights of a tile in whole steps, border included. */
 async function steps(base, l, i, j) {
   const key = `${l}/${i}/${j}`; if (ints.has(key)) return ints.get(key);
-  const [name, at] = placeOf(l, i, j), [F, P] = await Promise.all([file(base, name), l < 5 ? steps(base, l + 1, i >> 1, j >> 1) : null]), { codes, list, V } = F[at];
+  const [{ codes, list, V }, P] = await Promise.all([part(base, l, i, j), l < 5 ? steps(base, l + 1, i >> 1, j >> 1) : null]);
   let k = 0, e = list; const next = () => { const c = codes[k++]; if (c === 255) { const v = V.getInt16(e, true); e += 2; return v; } return c & 1 ? -((c + 1) >> 1) : c >> 1; };
   const A = new Int32Array(M * M);
   if (!P) { A[0] = next(); for (let r = 1; r < M; r++) A[r * M] = A[(r - 1) * M] + next(); for (let r = 0; r < M; r++) for (let c = 1; c < M; c++) A[r * M + c] = A[r * M + c - 1] + next(); }
@@ -65,8 +77,8 @@ export async function skin(base, name) {
   const b = await unzip(base, name), n = b.length >> 1, o = new Uint8Array(n * 4); for (let k = 0; k < n; k++) { o[4 * k] = (b[k] & 63) * 4; o[4 * k + 1] = (b[k] >> 6) * 85; o[4 * k + 2] = b[n + k]; o[4 * k + 3] = 255; } return o;
 }
 
-if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = async ({ data: [id, kind, base, ...a] }) => {
-  if (kind === 'map') return useMap(base);
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) { onpart((v) => self.postMessage([-1, v])); self.onmessage = async ({ data: [id, kind, base, ...a] }) => {
+  if (kind === 'map') return setMap(base);
   try { if (kind === 'tile') { const r = await tile(base, ...a); self.postMessage([id, r], [r.H.buffer, r.G.buffer]); } else { const o = await skin(base, ...a); self.postMessage([id, o], [o.buffer]); } }
   catch (e) { self.postMessage([id, null, String(e)]); }
-};
+}; }

@@ -22,12 +22,29 @@ addEventListener('error',e=>{if(!/SyntaxError/.test(e.message||''))return;const 
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="preload" href="tiles/index.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/data.js">
+<link rel="modulepreload" href="js/decode.js">
+<link rel="modulepreload" href="js/dom.js">
+<link rel="modulepreload" href="js/files.js">
+<link rel="modulepreload" href="js/follow.js">
+<link rel="modulepreload" href="js/geo.js">
+<link rel="modulepreload" href="js/gl.js">
+<link rel="modulepreload" href="js/graph.js">
+<link rel="modulepreload" href="js/guide.js">
+<link rel="modulepreload" href="js/labels.js">
+<link rel="modulepreload" href="js/passages.js">
+<link rel="modulepreload" href="js/strip.js">
+<link rel="modulepreload" href="js/terrain.js">
+<link rel="modulepreload" href="js/track.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/view.js">
 </head>
 <body>
 <main class="map hold" id="map">
   <canvas id="ground" tabindex="0" role="application" aria-label="3D map. Arrow keys move, plus and minus zoom, shift with arrows turns and tilts, N faces north."></canvas>
   <canvas id="names" aria-hidden="true"></canvas>
-  <p class="holding" id="holding" role="status">Loading the rock</p>
+  <p class="holding" id="holding"><span role="status">Loading the rock</span> <span id="part" aria-hidden="true"></span><small id="slow" role="status"></small></p>
   <div class="tools" id="tools"></div>
   <div class="legend" id="legend"></div>
   <canvas class="ahead" id="ahead" hidden aria-label="Small map of the next metres, ahead is up"></canvas>

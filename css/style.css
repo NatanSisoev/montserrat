@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px soli
 
 /* map side */
 .map{position:relative;grid-column:2;grid-row:1;height:calc(100*var(--vh));overflow:hidden;background:var(--haze)}
-.map>canvas#ground,.map>canvas#names{position:absolute;inset:0;width:100%;height:100%}#ground{touch-action:none;outline-offset:-3px;cursor:grab}#ground.tap{outline:none}#ground:active{cursor:grabbing}#ground.over{cursor:pointer}#names{pointer-events:none}.map>canvas#ground,.map>canvas#names{transition:opacity .35s}.map.hold>canvas#ground,.map.hold>canvas#names{opacity:0}.holding{position:absolute;inset:auto 0 50%;margin:0;text-align:center;font-size:22px;font-style:italic;color:var(--ink-soft);pointer-events:none}.map:not(.hold)>.holding{display:none}
+.map>canvas#ground,.map>canvas#names{position:absolute;inset:0;width:100%;height:100%}#ground{touch-action:none;outline-offset:-3px;cursor:grab}#ground.tap{outline:none}#ground:active{cursor:grabbing}#ground.over{cursor:pointer}#names{pointer-events:none}.map>canvas#ground,.map>canvas#names{transition:opacity .35s}.map.hold>canvas#ground,.map.hold>canvas#names{opacity:0}.holding small{display:block;max-width:22em;margin:6px auto 0;padding:0 20px;font-size:17px;line-height:1.4}.holding{position:absolute;inset:auto 0 50%;margin:0;text-align:center;font-size:22px;font-style:italic;color:var(--ink-soft);pointer-events:none}.map:not(.hold)>.holding{display:none}
 .tools{position:absolute;right:14px;top:14px;display:grid;gap:6px;justify-items:end}
 .tool{position:relative;isolation:isolate;display:grid;place-items:center;min-width:42px;height:42px;padding:0 9px;border:0;background:none;font:700 15px/1 var(--sans)}
 .tool::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);clip-path:var(--cut-s);opacity:.93}.tool::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--wash);clip-path:var(--cut-s)}.tool:hover::after{background:var(--wash-mark)}.tool svg{display:block}
@@ -89,3 +89,4 @@ input[type=range]{height:32px;margin:0;accent-color:var(--ink);background:none}
 .duo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}.duo h2{margin:0}
 /* no 3D map: the panel is the page */
 .blind .map,.blind .legend,.blind .tools,.blind .hud,.blind .ahead,.blind .only3d{display:none!important}.blind .panel{position:static;width:min(100%,760px);max-width:760px;height:calc(100*var(--vh));margin-inline:auto;translate:none;border:0}.blind body{display:block}.blind .grip{display:none}
+@media(max-width:820px){.holding{bottom:auto;top:18%}}

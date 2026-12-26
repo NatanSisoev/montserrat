@@ -1,18 +1,17 @@
 // The ground: which tiles exist, which are loaded, and how high it is at a point.
 import * as local from './decode.js';
-import { useMap } from './files.js';
 const T = 256, id = (l, i, j) => l * 1e6 + i * 1000 + j;
 
 export class Terrain {
   constructor(base, index, onload) {
     this.base = base; this.size = index.size; this.near = new Set(index.near.map((s) => s.join())); this.fine = new Set(index.fine.map((s) => s.join()));
     this.tiles = new Map(); this.onload = onload; this.busy = 0; this.wait = new Map(); this.n = 0; this.queue = []; this.frame = 0; this.lost = new Set();
-    useMap(index);
+    local.setMap(index); local.onpart((v) => this.onpart?.(v));
     try {
       this.worker = new Worker(new URL('./decode.js', import.meta.url), { type: 'module' });
-      this.worker.onmessage = ({ data: [id, r, err] }) => { const w = this.wait.get(id); this.wait.delete(id); r ? w.ok(r) : w.no(new Error(err)); };
+      this.worker.onmessage = ({ data: [id, r, err] }) => { if (id < 0) return this.onpart?.(r); const w = this.wait.get(id); this.wait.delete(id); r ? w.ok(r) : w.no(new Error(err)); };
       this.worker.onerror = () => { this.worker = null; for (const w of this.wait.values()) w.again(); this.wait.clear(); };       // not allowed here: decode on the page
-      this.worker.postMessage([0, 'map', { packs: index.packs, stamp: index.stamp, dir: index.dir }]);
+      this.worker.postMessage([0, 'map', { packs: index.packs, stamp: index.stamp, dir: index.dir, first: index.first }]);
     } catch { this.worker = null; }
   }
   /** Run a job in the worker, or here if there is none. */
