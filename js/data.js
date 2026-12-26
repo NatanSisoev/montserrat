@@ -1,4 +1,5 @@
 // Loads the data files and gives them the shape the app works with: metres, look-ups, search.
+import { json } from './files.js';
 import { needsHands, permit, readGraph } from './graph.js';
 import { indexNeedles, toOutline } from './passages.js';
 
@@ -23,7 +24,7 @@ export function classOf(e) {
 
 export async function load(base, step) {
   const names = ['needles', 'trails', 'routes', 'places', 'photos'], got = {}; let n = 0;
-  await Promise.all(names.map(async (k) => { const r = await fetch(`${base}${k}.json`); if (!r.ok) throw new Error(`${k}.json: ${r.status}`); got[k] = await r.json(); step(++n / names.length); }));
+  await Promise.all(names.map(async (k) => { got[k] = await json(`${base}${k}.json`); step(++n / names.length); }));
   return shape(got);
 }
 

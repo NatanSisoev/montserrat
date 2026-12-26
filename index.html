@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <script>{const r=document.documentElement,d=r.dataset;let t='';try{t=localStorage.getItem('ink-theme')||''}catch{}d.host=d.theme||'';d.theme=d.first=t||d.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+// one file of the app did not come: open the page again, three times at most
+addEventListener('error',e=>{const t=e.target;if(!(t&&(t.tagName==='SCRIPT'||t.rel==='stylesheet'))||/fonts/.test(t.href||''))return;let n=9;try{n=+sessionStorage.getItem('tries')||0;sessionStorage.setItem('tries',n+1)}catch{}if(n<3)return setTimeout(()=>location.reload(),700*(n+1));const say=()=>{const w=document.getElementById('wait');if(w)w.textContent='Part of the app did not load. Check the connection and open the page again.'};say();addEventListener('DOMContentLoaded',say)},true);
 addEventListener('error',e=>{if(!/SyntaxError/.test(e.message||''))return;const say=()=>{const w=document.getElementById('wait');if(w)w.textContent='This browser is too old for the map. It needs Safari 16.4, Chrome 104 or Firefox 113, or anything newer.'};say();addEventListener('DOMContentLoaded',say)})}</script>
 <title>Montserrat, needle by needle</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
