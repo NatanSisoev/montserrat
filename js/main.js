@@ -10,7 +10,7 @@ import { toOutline } from './passages.js';
 import { along, compassMap } from './strip.js';
 import { compass, gpx, toMap } from './geo.js';
 import { Clock, Follower } from './follow.js';
-import { address, json } from './files.js';
+import { address, fetched, json } from './files.js';
 import { match, pack, read, settle, tidy, unpack } from './track.js';
 import * as ui from './ui.js';
 
@@ -270,7 +270,7 @@ app.canKeep = () => (window.claude || !app.tiles.stamp || app.tiles.packs ? null
 /** Copy the newest map to the device, so the app works without a signal. Needs the service worker (sw.js). Gives {bad: files that are not there, full: no room left, reload: the page still shows an older map}. */
 app.keep = async (photos, say) => {
   const I = await newest(), files = mapFiles(photos, I), all = files.length, name = MAPS + I.stamp, store = await caches.open(name); let done = 0, full_ = false; await store.put('copying', new Response(String(Date.now()))); try { await navigator.storage?.persist?.(); } catch {}
-  const todo = [...files]; await Promise.all(Array.from({ length: 6 }, async () => { while (todo.length && !full_) { const f = todo.pop(); try { if (!(await store.match(f))) { const r = await fetch(f); if (r.status === 200) await store.put(f, r); } } catch (e) { if (e.name === 'QuotaExceededError') full_ = true; } say(++done, all); } }));
+  const todo = [...files]; await Promise.all(Array.from({ length: 12 }, async () => { while (todo.length && !full_) { const f = todo.pop(); try { if (!(await store.match(f))) { const r = await fetched(f); if (r.status === 200) await store.put(f, r); } } catch (e) { if (e.name === 'QuotaExceededError') full_ = true; } say(++done, all); } }));
   const have = await inCopy(I), bad = files.filter((f) => !have.has(full(f))).length;                                   // counted afresh: what was fetched may be gone again
   if (!bad) { await store.put('tiles/index.json', new Response(JSON.stringify(I), { headers: { 'content-type': 'application/json' } })); await store.put('kept', new Response(photos ? 'photos' : 'map')); app.stale = ''; await oldMaps(); } await store.delete('copying'); return { bad, full: full_, reload: I.stamp !== app.tiles.stamp };
 };

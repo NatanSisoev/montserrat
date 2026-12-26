@@ -12,6 +12,7 @@ export const address = (name, I = map) => (I.packs || !I.stamp ? name : I.dir &&
 const get = async (url, range) => { const r = await fetch(url, range ? { headers: { Range: range } } : undefined); if (!r.ok) throw Object.assign(new Error(`${url}: ${r.status}`), { status: r.status }); return r; };
 /** Try again when the server is busy or the line breaks: a site like GitHub Pages now and then answers 503 for a file that is there. */
 const again = async (f) => { for (let n = 1; ; n++) try { return await f(); } catch (e) { if (n > 3 || (e.status && e.status < 500 && e.status !== 429) || navigator.onLine === false) throw e; await new Promise((r) => setTimeout(r, 400 * n * n)); } };
+export const fetched = (url) => again(() => get(url));
 export const json = (url) => again(async () => (await get(url)).json());
 /** Read an answer piece by piece and tell how many bytes are here. */
 async function told(r, say) { const R = r.body.getReader(), P = []; let n = 0; for (;;) { const { done, value } = await R.read(); if (done) break; P.push(value); say((n += value.length)); } return new Blob(P).arrayBuffer(); }
